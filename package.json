@@ -1,0 +1,19 @@
+{
+  "name": "guild-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Guild operations dashboard and Three.js village \u2014 synthetic-data portfolio",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "postinstall": "npm ci --prefix frontend && npm ci --prefix backend",
+    "dev": "npm run dev --prefix frontend -- --host 127.0.0.1",
+    "build": "npm run build --prefix frontend",
+    "build:islands": "npm run build:islands --prefix frontend",
+    "preview": "npm run preview --prefix frontend -- --host 127.0.0.1",
+    "test": "npm test --prefix frontend",
+    "lint": "npm run lint --prefix frontend",
+    "check:public": "node scripts/check-public.mjs"
+  }
+}

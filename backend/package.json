@@ -1,0 +1,16 @@
+{
+  "name": "@jijon-guild-manager/backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "local:start": "supabase start",
+    "local:stop": "supabase stop",
+    "local:status": "supabase status",
+    "functions:serve": "supabase functions serve --env-file .env.local",
+    "test:local": "node --env-file-if-exists=.env.local scripts/test-local.mjs"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1",
+    "supabase": "3.1.0"
+  }
+}

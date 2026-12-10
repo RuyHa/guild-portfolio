@@ -1,0 +1,292 @@
+/* Shared roles: neutral chrome; guild identities are the only vivid palette. */
+:root {
+  color-scheme: light;
+  --page: #f6f6f7;
+  --surface: #ffffff;
+  --raised: #f0f0f2;
+  --hover: #e8e8eb;
+  --line: #dedee3;
+  --ink: #242428;
+  --secondary: #54545c;
+  --muted: #686872;
+  --accent: #303036;
+  --on-accent: #ffffff;
+  --focus: #575761;
+  --danger: #a03333;
+  --error-bg: #fff2f2;
+  --guild-red: #a12d38;
+  --guild-red-bg: #fce9ec;
+  --guild-blue: #28599d;
+  --guild-blue-bg: #e8f0fd;
+  --guild-yellow: #785615;
+  --guild-yellow-bg: #fcf0ce;
+  --overlay: rgb(15 15 18 / 48%);
+  --shadow: 0 16px 48px rgb(0 0 0 / 14%);
+  --control-height: 40px;
+  --sidebar-width: 232px;
+  --layer-sticky: 1;
+  --layer-nav: 10;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #151517;
+  --surface: #1e1e21;
+  --raised: #29292e;
+  --hover: #34343b;
+  --line: #3c3c44;
+  --ink: #ededf0;
+  --secondary: #bdbdc6;
+  --muted: #aaaab5;
+  --accent: #e4e4e9;
+  --on-accent: #202024;
+  --focus: #c3c3cf;
+  --danger: #f1abab;
+  --error-bg: #362326;
+  --guild-red: #ffb4bd;
+  --guild-red-bg: #42272e;
+  --guild-blue: #adcfff;
+  --guild-blue-bg: #24354e;
+  --guild-yellow: #f2d387;
+  --guild-yellow-bg: #3d3421;
+  --overlay: rgb(0 0 0 / 65%);
+  --shadow: 0 16px 48px rgb(0 0 0 / 30%);
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-block: 24px 96px;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+h1 {
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+strong,
+b {
+  font-weight: 600;
+}
+p {
+  margin-bottom: 16px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  min-height: var(--control-height);
+  min-width: 0;
+  padding: 8px 12px;
+}
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  line-height: 1.4;
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out;
+}
+button:hover {
+  background: var(--raised);
+  border-color: var(--muted);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 500;
+}
+button.primary:hover {
+  opacity: 0.9;
+}
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+textarea {
+  width: 100%;
+  min-height: 112px;
+  resize: vertical;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: none;
+}
+input[type="date"],
+input[type="datetime-local"] {
+  font-variant-numeric: tabular-nums;
+}
+select {
+  cursor: pointer;
+}
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 43%, var(--secondary) 45% 62%, transparent 64%),
+    linear-gradient(-45deg, transparent 43%, var(--secondary) 45% 62%, transparent 64%);
+  background-size: 6px 7px;
+  background-position: right 20px center, right 14px center;
+  background-repeat: no-repeat;
+}
+@media (forced-colors: active) {
+  select:not([multiple]):not([size]) {
+    appearance: auto;
+    background-image: none;
+  }
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+small {
+  font-size: 12px;
+  color: var(--muted);
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+summary {
+  cursor: pointer;
+}
+.muted {
+  color: var(--muted);
+}
+.text-red,
+.danger,
+.delete-entry {
+  color: var(--danger);
+}
+.pill {
+  display: inline-block;
+  background: var(--raised);
+  color: var(--secondary);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pill.red {
+  color: var(--danger);
+  background: var(--error-bg);
+}
+.notice {
+  border: 1px solid var(--line);
+  background: var(--raised);
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+.notice.error {
+  color: var(--danger);
+  background: var(--error-bg);
+}
+.empty {
+  padding: 32px 16px;
+  color: var(--muted);
+  text-align: center;
+  margin: 0;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: var(--shadow);
+}
+dialog::backdrop {
+  background: var(--overlay);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 720px) {
+  :root {
+    --control-height: 44px;
+  }
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  dialog {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
