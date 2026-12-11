@@ -21,6 +21,7 @@ import { Statistics } from "./components/Operations";
 import ContentCalendar from "./components/ContentCalendar";
 import BlacklistPanel from "./components/Blacklist";
 import { navigation, connectionLabel } from "./config/workspace";
+import type { DemoRuntime } from "./demo/runtime";
 const pages = navigation.map((p) => p.title);
 const connection = connectionLabel(import.meta.env.VITE_SUPABASE_URL);
 const errorText = (e: unknown) =>
@@ -29,19 +30,19 @@ const errorText = (e: unknown) =>
     : typeof e === "object" && e && "message" in e
       ? String(e.message)
       : "작업에 실패했습니다.";
-export default function App() {
+export default function App({ demo }: { demo?: DemoRuntime }) {
   const [memberView, setMemberView] = useState("이동 이력");
-  const sessionUser = useRef("");
+  const sessionUser = useRef(demo ? "sample-admin" : "");
   const lastVisit = useRef<{user: string; id: string} | null>(null);
   const themePreference = useThemePreference();
   const [signingOut, setSigningOut] = useState(false);
-  const [account, setAccount] = useState<Account | null>(null);
+  const [account, setAccount] = useState<Account | null>(demo?.account ?? null);
   const [revision, setRevision] = useState(0);
-  const [state, setState] = useState<State | null>(null),
+  const [state, setState] = useState<State | null>(demo?.state ?? null),
     [page, setPage] = useState<string>(pages[0]),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
-    [session, setSession] = useState("");
+    [session, setSession] = useState(demo ? "sample-admin" : "");
   const [singleWeek, setSingleWeek] = useState(false);
   const [averageWeeks, setAverageWeeks] = useState(2);
   const [weekOffset, setWeekOffset] = useState(1);
@@ -52,7 +53,7 @@ export default function App() {
     return () => clearInterval(t);
   }, []);
   useEffect(() => {
-    if (!client) return;
+    if (demo || !client) return;
     let alive = true;
     client.auth.getSession().then(({ data }) => {
       if (alive) {
@@ -76,9 +77,9 @@ export default function App() {
       alive = false;
       data.subscription.unsubscribe();
     };
-  }, []);
+  }, [demo]);
   useEffect(() => {
-    if (!session) return;
+    if (demo || !session) return;
     let alive = true;
     Promise.resolve(client!.rpc("my_operator_account"))
       .then(async ({ data, error }) => {
@@ -96,9 +97,9 @@ export default function App() {
     return () => {
       alive = false;
     };
-  }, [session, revision]);
+  }, [session, revision, demo]);
   useEffect(() => {
-    if (!session) { lastVisit.current = null; return; }
+    if (demo || !session) { lastVisit.current = null; return; }
     function record() {
       if (document.visibilityState !== "visible" || !client) return;
       if (lastVisit.current?.user === session) return;
@@ -122,7 +123,7 @@ export default function App() {
       document.removeEventListener("visibilitychange", visibilityChanged);
       window.removeEventListener("online", record);
     };
-  }, [session]);
+  }, [session, demo]);
   const s = withCompletedWeeks(
     state ?? {
       members: [],
@@ -157,10 +158,10 @@ export default function App() {
     setBusy(true);
     setMessage("");
     try {
-      const next = await mutateRemote(command);
+      const next = await (demo ? demo.submit(command) : mutateRemote(command));
       if (requestUser !== sessionUser.current) return;
       setState(next);
-      setMessage("저장했습니다.");
+      setMessage(demo ? "샘플에 저장했습니다. 새로고침하면 초기화됩니다." : "저장했습니다.");
     } catch (e) {
       setMessage(errorText(e));
       throw e;
@@ -187,6 +188,7 @@ export default function App() {
     }
   }
   async function signOut() {
+    if (demo) { window.location.reload(); return; }
     if (!client || signingOut) return;
     setSigningOut(true);
     setMessage("");
@@ -306,7 +308,7 @@ export default function App() {
         </nav>
         <div className="sidebar-bottom">
           <span className="dot" />
-          {connection + " 연결"}
+          {demo ? "샘플 데이터" : connection + " 연결"}
           <small>
             {account.nickname} · {admin ? "관리자" : "운영진"}
           </small>
@@ -340,6 +342,7 @@ export default function App() {
         <header>
           <div>
             <h1>{page}</h1>
+            {demo && <p className="data-as-of">가상 데이터 데모 · <a href="/island-site/index.html">길드섬 ↗</a></p>}
             {page === "길드원 평가" && dataDate && (
               <p className="data-as-of">
                 <span>최신 데이터</span>{" "}
@@ -351,7 +354,7 @@ export default function App() {
             )}
           </div>
         </header>
-        {page === "길드 챗봇" && <GuildChat userId={session} admin={mainAdmin} />}
+        {page === "길드 챗봇" && <GuildChat userId={session} admin={mainAdmin} request={demo?.chatRequest} demo={Boolean(demo)} />}
         {message && (
           <div role="status" className="notice dismiss">
             {message}
@@ -452,7 +455,7 @@ export default function App() {
             </div>
           </section>
         )}
-        <MemberNotesProvider>
+        <MemberNotesProvider demo={Boolean(demo)}>
         {page === "길드원 평가" && (
           <Statistics
             key={`${singleWeek}-${count}`}
@@ -469,6 +472,7 @@ export default function App() {
         {page === "설정" && (
           <Settings
             account={account}
+            demo={Boolean(demo)}
             admin={admin}
             themeControl={<ThemeControl {...themePreference} />}
             onSignOut={signOut}

@@ -1,3 +1,4 @@
+import type { Turn, Room, ChatRequest } from "../lib/chatTypes";
 import { useEffect, useRef, useState } from "react";
 import { client } from "../lib/api";
 import NavigationIcon from "./NavigationIcon";
@@ -29,13 +30,6 @@ function ChatAnswer({ text }: { text: string }) {
   )}</div>;
 }
 
-type Turn = {
-  request_id: string;
-  question: string;
-  answer: string;
-  created_at: string;
-};
-type Room = { owner: string; nickname: string; username: string };
 
 async function chatRequest<T>(path: string, body?: object): Promise<T> {
   const token = (await client!.auth.getSession()).data.session?.access_token;
@@ -73,9 +67,13 @@ async function chatRequest<T>(path: string, body?: object): Promise<T> {
 export default function GuildChat({
   userId,
   admin,
+  request = chatRequest,
+  demo = false,
 }: {
   userId: string;
   admin: boolean;
+  request?: ChatRequest;
+  demo?: boolean;
 }) {
   const [owner, setOwner] = useState(userId);
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -146,8 +144,8 @@ export default function GuildChat({
     async function load() {
       try {
         const [messages, list] = await Promise.all([
-          chatRequest<Turn[]>("/?owner=" + owner),
-          admin ? chatRequest<Room[]>("/rooms") : Promise.resolve([]),
+          request<Turn[]>("/?owner=" + owner),
+          admin ? request<Room[]>("/rooms") : Promise.resolve([]),
         ]);
         if (alive) {
           setTurns(messages);
@@ -163,7 +161,7 @@ export default function GuildChat({
     return () => {
       alive = false;
     };
-  }, [owner, admin]);
+  }, [owner, admin, request]);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns, sending]);
@@ -175,7 +173,7 @@ export default function GuildChat({
     if (pending.current?.question !== question)
       pending.current = { question, request_id: crypto.randomUUID() };
     try {
-      const turn = await chatRequest<Turn>("/", pending.current);
+      const turn = await request<Turn>("/", pending.current);
       setTurns((prev) => [
         ...prev.filter((row) => row.request_id !== turn.request_id),
         turn,
@@ -250,6 +248,7 @@ export default function GuildChat({
       )}
       {owner === userId ? (
         <div className="chat-footer">
+          {demo && <p className="chat-demo-note">샘플 계산 체험 · 외부 AI 호출 없음</p>}
           <div className="chat-prompts">
             {["지난주 길드 요약", "지난주 미참여 조회"].map((q) => (
               <button

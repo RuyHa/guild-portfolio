@@ -968,3 +968,7 @@ dialog:has(.member-detail-header) { width: min(44rem, 94vw); max-height: 85dvh; 
   .shell[data-chat-keyboard]:has(.guild-chat) :is(.mobile-tabbar, .sidebar, .chat-prompts) { display: none; }
   .shell[data-chat-keyboard] .content { padding-top: 0; }
 }
+
+/* Demo uses the same admin views; only the transport notice is additional. */
+.chat-demo-note { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+.account-panel fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }

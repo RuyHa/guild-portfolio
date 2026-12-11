@@ -7,12 +7,14 @@ export default function Settings({
   themeControl,
   onSignOut,
   busy,
+  demo = false,
 }: {
   account: Account;
   admin: boolean;
   themeControl: ReactNode;
   onSignOut: () => Promise<void>;
   busy: boolean;
+  demo?: boolean;
 }) {
   const [showHistory, setShowHistory] = useState(false);
   return (
@@ -21,7 +23,7 @@ export default function Settings({
         <h2>화면</h2>
         {themeControl}
       </section>
-      <PasswordForm required={false} onChanged={() => {}} />
+      <PasswordForm demo={demo} required={false} onChanged={() => {}} />
       <section className="panel settings-account">
         <h2>계정</h2>
         <div className="settings-account-row">
@@ -32,7 +34,7 @@ export default function Settings({
             </p>
           </div>
           <button onClick={() => void onSignOut()} disabled={busy}>
-            {busy ? "로그아웃 중…" : "로그아웃"}
+            {demo ? "샘플 초기화" : busy ? "로그아웃 중…" : "로그아웃"}
           </button>
         </div>
         {account.canReadLogins && (
@@ -48,7 +50,7 @@ export default function Settings({
       </section>
       {account.canReadLogins && (
         <div id="settings-login-history" hidden={!showHistory}>
-          {showHistory && <LoginHistory />}
+          {showHistory && <LoginHistory demo={demo} />}
         </div>
       )}
     </div>

@@ -29,3 +29,31 @@ test('sample/import database guard rejects remote destinations',()=>{
   assert.ok(localUrl().includes('127.0.0.1'));
   for(const url of ['postgresql://user:pass@db.example.com:54322/postgres','postgresql://user:pass@127.0.0.1:5432/postgres'])assert.throws(()=>localUrl(url));
 });
+
+test('demo admin actions update only their runtime and retain an audit trail',async()=>{
+  const {createDemoRuntime}=await import('../src/demo/runtime.ts');
+  const a=createDemoRuntime(), b=createDemoRuntime();
+  const added=await a.submit({kind:'blacklist',requestId:'add-1',payload:{name:'샘플검증',reason:'가상 검증'}});
+  const row=added.blacklist.find(r=>r.name==='샘플검증')!;
+  assert.ok(row);
+  assert.equal(added.audit[0].kind,'blacklist');
+  assert.equal(b.state.blacklist.length,1);
+  await assert.rejects(a.submit({kind:'blacklist_delete',requestId:'bad-delete',payload:{id:row.id}}));
+  await a.submit({kind:'blacklist',requestId:'release',payload:{id:row.id,active:false}});
+  const removed=await a.submit({kind:'blacklist_delete',requestId:'delete',payload:{id:row.id}});
+  assert.ok(!removed.blacklist.some(r=>r.id===row.id));
+  await assert.rejects(a.submit({kind:'member',requestId:'unsupported',payload:{}}));
+});
+test('shared chat transport retains turns, deduplicates requests and distinguishes missing data',async()=>{
+  const {createDemoRuntime,sampleAnswer}=await import('../src/demo/runtime.ts');
+  const a=createDemoRuntime(),b=createDemoRuntime();
+  const req={request_id:'q-1',question:'전투력이 가장 높은 사람은?'};
+  await a.chatRequest('/',req);await a.chatRequest('/',req);
+  const turns=await a.chatRequest<{answer:string}[]>('/?owner=sample-admin');
+  assert.equal(turns.length,1);
+  assert.match(turns[0].answer,/샘플모험가01/);
+  assert.deepEqual(await b.chatRequest('/?owner=sample-admin'),[]);
+  assert.match(sampleAnswer(a.state,'지난주 미참여 조회'),/샘플모험가04/);
+  assert.doesNotMatch(sampleAnswer(a.state,'지난주 미참여 조회'),/샘플모험가06/);
+  assert.match(sampleAnswer(a.state,'날씨는?'),/샘플 모드/);
+});

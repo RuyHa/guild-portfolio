@@ -2,7 +2,6 @@ alter table public.operators
   add column nickname text,
   add column password_change_required boolean not null default false;
 
-update public.operators set nickname='마갤' where username='admin' and role='admin';
 
 create or replace function public.is_operator() returns boolean language sql stable security definer set search_path='' as $$
   select exists(select from public.operators where user_id=auth.uid() and active and not password_change_required)
